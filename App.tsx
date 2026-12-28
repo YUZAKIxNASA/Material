@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { initHeroCanvas } from './webgl/heroCanvas';
-import { initSpecsCanvas } from './webgl/specsCanvas';
+import { initHeroCanvas } from './heroCanvas';
+import { initSpecsCanvas } from './specsCanvas';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -70,7 +70,6 @@ export default function App() {
   const [splitAnimate, setSplitAnimate] = useState<boolean>(false);
   const [bag, setBag] = useState<BagItem[]>([]);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
-  const [checkedOut, setCheckedOut] = useState<boolean>(false);
 
   const heroCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const specsCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -84,7 +83,6 @@ export default function App() {
   const isDraggingRef = useRef<boolean>(false);
   const stageIdxRef = useRef<number>(0);
   const stageTimerRef = useRef<number | null>(null);
-  const checkoutTimerRef = useRef<number | null>(null);
   const selectedConfigRef = useRef<{
     finish: FinishId;
     size: SizeLabel;
@@ -235,10 +233,6 @@ export default function App() {
         window.clearTimeout(stageTimerRef.current);
         stageTimerRef.current = null;
       }
-      if (checkoutTimerRef.current !== null) {
-        window.clearTimeout(checkoutTimerRef.current);
-        checkoutTimerRef.current = null;
-      }
       cleanupHeroGl();
       cleanupSpecsGl();
       gsapCtx.revert();
@@ -320,16 +314,7 @@ export default function App() {
     setPrice(nextPrice);
   };
 
-  const cancelPendingCheckout = () => {
-    if (checkoutTimerRef.current !== null) {
-      window.clearTimeout(checkoutTimerRef.current);
-      checkoutTimerRef.current = null;
-      setCheckedOut(false);
-    }
-  };
-
   const addToBag = () => {
-    cancelPendingCheckout();
     const activeCfg = selectedConfigRef.current;
     setBag((prev) => {
       const idx = prev.findIndex(
@@ -355,7 +340,6 @@ export default function App() {
   };
 
   const updateBagQty = (idx: number, delta: number) => {
-    cancelPendingCheckout();
     setBag((prev) => {
       const next = [...prev];
       const updatedQty = next[idx].qty + delta;
@@ -366,20 +350,6 @@ export default function App() {
       }
       return next;
     });
-  };
-
-  const handleCheckout = () => {
-    if (checkedOut) return;
-    if (checkoutTimerRef.current !== null) {
-      window.clearTimeout(checkoutTimerRef.current);
-    }
-    setCheckedOut(true);
-    checkoutTimerRef.current = window.setTimeout(() => {
-      checkoutTimerRef.current = null;
-      setBag([]);
-      setCheckedOut(false);
-      setDrawerOpen(false);
-    }, 1100);
   };
 
   const totalQty = bag.reduce((sum, item) => sum + item.qty, 0);
@@ -1089,10 +1059,9 @@ export default function App() {
             type="button"
             className="btn btn-primary btn-full"
             id="checkout-btn"
-            disabled={checkedOut}
-            onClick={handleCheckout}
+            disabled
           >
-            {checkedOut ? 'Order Confirmed' : 'Checkout'}
+            Checkout unavailable
           </button>
         </div>
       </aside>

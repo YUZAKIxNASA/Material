@@ -78,6 +78,7 @@ export function initHeroCanvas(canvas: HTMLCanvasElement | null): () => void {
     gl.shaderSource(sh, src);
     gl.compileShader(sh);
     if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Hero canvas shader compilation failed:', gl.getShaderInfoLog(sh));
       gl.deleteShader(sh);
       return null;
     }
@@ -98,6 +99,7 @@ export function initHeroCanvas(canvas: HTMLCanvasElement | null): () => void {
   gl.attachShader(prog, fs);
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    console.error('Hero canvas program linking failed:', gl.getProgramInfoLog(prog));
     gl.deleteShader(vs);
     gl.deleteShader(fs);
     gl.deleteProgram(prog);
@@ -105,6 +107,13 @@ export function initHeroCanvas(canvas: HTMLCanvasElement | null): () => void {
   }
 
   const buf = gl.createBuffer();
+  if (!buf) {
+    console.error('Hero canvas buffer allocation failed.');
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    gl.deleteProgram(prog);
+    return () => {};
+  }
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(
     gl.ARRAY_BUFFER,
@@ -182,5 +191,9 @@ export function initHeroCanvas(canvas: HTMLCanvasElement | null): () => void {
     cancelAnimationFrame(rafId);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('resize', resize);
+    gl.deleteBuffer(buf);
+    gl.deleteProgram(prog);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
   };
 }
