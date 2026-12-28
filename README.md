@@ -1,4 +1,4 @@
-# Material Flask
+# Material 
 
 An interactive React and TypeScript product page built with Vite, GSAP,
 ScrollTrigger, Lenis, and WebGL.
