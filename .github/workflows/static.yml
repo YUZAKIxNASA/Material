@@ -31,6 +31,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Configure Pages to use Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: gh api --method PUT "repos/${REPOSITORY}/pages" --field build_type=workflow
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
